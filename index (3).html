@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mapping Ethics in Global Health</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Source+Sans+3:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #FAF7F2;
+    --warm-white: #FFFFFF;
+    --ink: #1A1A2E;
+    --slate: #3D3D5C;
+    --muted: #6B6B8A;
+    --border: #E2DDD6;
+    --accent-1: #C4704A;
+    --accent-2: #3B6E8F;
+    --accent-3: #5A7A52;
+    --accent-4: #8C5A7E;
+    --success: #4A7C59;
+    --weak: #9E3B3B;
+    --card-radius: 12px;
+    --shadow: 0 2px 16px rgba(26,26,46,0.08);
+    --shadow-hover: 0 6px 28px rgba(26,26,46,0.15);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Source Sans 3', sans-serif;
+    background: var(--cream);
+    color: var(--ink);
+    min-height: 100vh;
+    line-height: 1.65;
+  }
+
+  /* ── HEADER ── */
+  header {
+    background: var(--ink);
+    color: var(--cream);
+    padding: 44px 32px 36px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  header::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: repeating-linear-gradient(45deg, transparent, transparent 40px, rgba(255,255,255,0.02) 40px, rgba(255,255,255,0.02) 41px);
+  }
+  header .course-tag {
+    font-size: 11px; font-weight: 600; letter-spacing: 3px;
+    text-transform: uppercase; color: rgba(250,247,242,0.5);
+    margin-bottom: 10px; position: relative;
+  }
+  header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(26px, 4.5vw, 44px); font-weight: 700;
+    line-height: 1.15; margin-bottom: 10px; position: relative;
+  }
+  header .credit { font-size: 13px; color: rgba(250,247,242,0.45); font-style: italic; position: relative; }
+
+  /* ── PAGE SYSTEM ── */
+  .page { display: none; }
+  .page.active { display: block; }
+  main { max-width: 920px; margin: 0 auto; padding: 40px 24px 80px; }
+
+  /* ── FRAMING NOTE ── */
+  .framing-note { text-align: center; margin-bottom: 40px; padding: 28px 20px; }
+  .framing-note p {
+    font-family: 'Playfair Display', serif;
+    font-size: 20px; font-style: italic; color: var(--slate);
+  }
+
+  /* ── SECTION LABELS ── */
+  .section-label {
+    font-size: 11px; font-weight: 600; letter-spacing: 3px;
+    text-transform: uppercase; color: var(--muted); margin-bottom: 6px;
+  }
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 24px; font-weight: 600; color: var(--ink); margin-bottom: 20px;
+  }
+
+  /* ── TOPIC CARDS ── */
+  .topic-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 18px; }
+  .topic-card {
+    background: var(--warm-white); border: 2px solid var(--border);
+    border-radius: var(--card-radius); padding: 28px 22px 22px;
+    cursor: pointer; transition: all 0.22s ease; text-align: left;
+    position: relative; overflow: hidden;
+  }
+  .topic-card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0;
+    height: 4px; transition: height 0.2s;
+  }
+  .topic-card:hover::before { height: 7px; }
+  .topic-card[data-topic="events"]::before    { background: var(--accent-1); }
+  .topic-card[data-topic="systems"]::before   { background: var(--accent-2); }
+  .topic-card[data-topic="knowledge"]::before { background: var(--accent-3); }
+  .topic-card[data-topic="lived"]::before     { background: var(--accent-4); }
+  .topic-card:hover { box-shadow: var(--shadow-hover); transform: translateY(-3px); }
+  .topic-icon { font-size: 28px; margin-bottom: 12px; }
+  .topic-card h3 {
+    font-family: 'Playfair Display', serif; font-size: 17px;
+    font-weight: 600; margin-bottom: 8px; color: var(--ink);
+  }
+  .topic-card p { font-size: 13px; color: var(--muted); line-height: 1.55; }
+  .select-hint {
+    font-size: 12px; font-weight: 600; letter-spacing: 1px;
+    text-transform: uppercase; margin-top: 16px; opacity: 0; transition: opacity 0.2s;
+  }
+  .topic-card:hover .select-hint { opacity: 1; }
+  .topic-card[data-topic="events"]    .select-hint { color: var(--accent-1); }
+  .topic-card[data-topic="systems"]   .select-hint { color: var(--accent-2); }
+  .topic-card[data-topic="knowledge"] .select-hint { color: var(--accent-3); }
+  .topic-card[data-topic="lived"]     .select-hint { color: var(--accent-4); }
+
+  /* ── PANEL ── */
+  .panel {
+    background: var(--warm-white); border: 1px solid var(--border);
+    border-radius: var(--card-radius); padding: 32px;
+    margin-bottom: 24px; box-shadow: var(--shadow);
+  }
+
+  /* ── TOPIC BANNER ── */
+  .topic-banner {
+    border-radius: var(--card-radius); padding: 28px 32px;
+    margin-bottom: 24px; color: white; position: relative; overflow: hidden;
+  }
+  .topic-banner::before {
+    content: ''; position: absolute; inset: 0;
+    background: repeating-linear-gradient(45deg, transparent, transparent 30px, rgba(255,255,255,0.04) 30px, rgba(255,255,255,0.04) 31px);
+  }
+  .topic-banner.events-bg    { background: var(--accent-1); }
+  .topic-banner.systems-bg   { background: var(--accent-2); }
+  .topic-banner.knowledge-bg { background: var(--accent-3); }
+  .topic-banner.lived-bg     { background: var(--accent-4); }
+  .topic-banner .banner-icon { font-size: 32px; margin-bottom: 8px; position: relative; }
+  .topic-banner .banner-step {
+    font-size: 11px; font-weight: 600; letter-spacing: 2px;
+    text-transform: uppercase; opacity: 0.7; position: relative; margin-bottom: 4px;
+  }
+  .topic-banner h2 { font-family: 'Playfair Display', serif; font-size: 26px; font-weight: 700; position: relative; }
+
+  /* ── DESCRIPTION BOX ── */
+  .description-box {
+    background: var(--cream); border-radius: 8px; padding: 22px 26px;
+    margin-bottom: 24px; border-left: 4px solid var(--border);
+    font-size: 15px; color: var(--slate); line-height: 1.8;
+  }
+  .description-box.events-border    { border-left-color: var(--accent-1); }
+  .description-box.systems-border   { border-left-color: var(--accent-2); }
+  .description-box.knowledge-border { border-left-color: var(--accent-3); }
+  .description-box.lived-border     { border-left-color: var(--accent-4); }
+
+  /* ── TASK BOX ── */
+  .task-box { background: var(--cream); border-radius: 8px; padding: 18px 20px; margin-bottom: 24px; }
+  .task-box h4 {
+    font-size: 11px; font-weight: 600; letter-spacing: 2px;
+    text-transform: uppercase; color: var(--muted); margin-bottom: 10px;
+  }
+  .task-box p { font-size: 14px; color: var(--slate); line-height: 1.75; }
+
+  /* ── GUIDING QUESTIONS ── */
+  .questions-box {
+    background: var(--warm-white); border: 1px solid var(--border);
+    border-radius: 8px; padding: 20px 24px; margin-bottom: 20px;
+  }
+  .questions-box h4 {
+    font-size: 11px; font-weight: 600; letter-spacing: 2px;
+    text-transform: uppercase; color: var(--muted); margin-bottom: 14px;
+  }
+  .question-item {
+    display: flex; gap: 10px; align-items: flex-start;
+    margin-bottom: 10px; font-size: 14px; color: var(--slate); line-height: 1.55;
+  }
+  .question-item .q-num {
+    min-width: 22px; height: 22px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 700; color: white; flex-shrink: 0; margin-top: 1px;
+  }
+  .events-q    { background: var(--accent-1); }
+  .systems-q   { background: var(--accent-2); }
+  .knowledge-q { background: var(--accent-3); }
+  .lived-q     { background: var(--accent-4); }
+  .goal-note {
+    margin-top: 14px; padding: 10px 14px; border-radius: 6px;
+    font-size: 13px; font-weight: 600; color: var(--slate);
+    background: var(--cream); border-left: 3px solid var(--border);
+    font-style: italic;
+  }
+
+  /* ── SYNTHESIS QUESTION ── */
+  .synthesis-box {
+    background: #F5F0FA; border: 1.5px solid #C9B8DC;
+    border-radius: 8px; padding: 18px 22px; margin-bottom: 20px;
+  }
+  .synthesis-box h4 {
+    font-size: 11px; font-weight: 600; letter-spacing: 2px;
+    text-transform: uppercase; color: #7B5EA7; margin-bottom: 8px;
+  }
+  .synthesis-box p { font-size: 14px; color: var(--slate); line-height: 1.65; }
+
+  /* ── FORM FIELDS ── */
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+  @media(max-width: 600px) { .form-row { grid-template-columns: 1fr; } }
+  .field { margin-bottom: 16px; }
+  .field label { display: block; font-size: 13px; font-weight: 600; color: var(--slate); margin-bottom: 6px; }
+  .field input, .field textarea {
+    width: 100%; padding: 10px 14px;
+    border: 1.5px solid var(--border); border-radius: 8px;
+    font-family: 'Source Sans 3', sans-serif; font-size: 14px;
+    color: var(--ink); background: var(--cream);
+    transition: border-color 0.2s; resize: vertical;
+  }
+  .field input:focus, .field textarea:focus { outline: none; border-color: var(--muted); background: #fff; }
+  .field .hint { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  .char-count { font-size: 12px; color: var(--muted); text-align: right; margin-top: 4px; }
+
+  /* ── BUTTONS ── */
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 12px 24px; border-radius: 8px; border: none; cursor: pointer;
+    font-family: 'Source Sans 3', sans-serif; font-size: 14px; font-weight: 600;
+    transition: all 0.18s ease; text-decoration: none;
+  }
+  .btn-primary { background: var(--ink); color: var(--cream); }
+  .btn-primary:hover { background: var(--slate); transform: translateY(-1px); }
+  .btn-outline { background: transparent; color: var(--ink); border: 1.5px solid var(--border); }
+  .btn-outline:hover { border-color: var(--ink); background: var(--cream); }
+  .btn-success { background: var(--success); color: white; }
+  .btn-success:hover { background: #3d6849; }
+  .btn-copy { background: var(--slate); color: white; }
+  .btn-copy:hover { background: var(--ink); }
+  .btn-restart { background: var(--cream); color: var(--slate); border: 1.5px solid var(--border); }
+  .btn-restart:hover { border-color: var(--slate); color: var(--ink); }
+  .btn-row { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 20px; }
+
+  /* ── FEEDBACK ── */
+  .feedback-box { border-radius: var(--card-radius); padding: 28px; border: 1.5px solid; }
+  .feedback-box.strong     { background: #F0F7F2; border-color: #4A7C59; }
+  .feedback-box.developing { background: #FDF6EE; border-color: #C4704A; }
+  .feedback-box.needs      { background: #FDF2F2; border-color: #9E3B3B; }
+  .feedback-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 4px 12px; border-radius: 20px; font-size: 12px;
+    font-weight: 700; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 14px;
+  }
+  .badge-strong     { background: #4A7C59; color: white; }
+  .badge-developing { background: #C4704A; color: white; }
+  .badge-needs      { background: #9E3B3B; color: white; }
+  .feedback-box h4 { font-family: 'Playfair Display', serif; font-size: 17px; margin-bottom: 10px; }
+  .feedback-box p  { font-size: 14px; color: var(--slate); margin-bottom: 12px; }
+  .criteria-list { list-style: none; margin-top: 12px; }
+  .criteria-list li { display: flex; align-items: flex-start; gap: 8px; font-size: 13px; color: var(--slate); margin-bottom: 6px; }
+  .dot { width: 18px; height: 18px; border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 10px; margin-top: 1px; }
+  .dot.met   { background: #4A7C59; color: white; }
+  .dot.unmet { background: #E2DDD6; color: var(--muted); }
+
+  /* ── SUBMIT ── */
+  .submit-note {
+    font-size: 13px; color: var(--muted); background: var(--cream);
+    border-radius: 8px; padding: 14px 18px; margin-bottom: 16px; border: 1px dashed var(--border);
+  }
+
+  /* ── DIVIDER ── */
+  .divider { border: none; border-top: 1px solid var(--border); margin: 28px 0; }
+
+  /* ── BACK LINK ── */
+  .back-link {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 13px; color: var(--muted); cursor: pointer;
+    margin-bottom: 24px; background: none; border: none;
+    font-family: 'Source Sans 3', sans-serif; padding: 0; transition: color 0.2s;
+  }
+  .back-link:hover { color: var(--ink); }
+
+  /* ── TOAST ── */
+  .toast {
+    position: fixed; bottom: 24px; right: 24px;
+    background: var(--ink); color: var(--cream);
+    padding: 12px 20px; border-radius: 8px; font-size: 14px; font-weight: 500;
+    opacity: 0; transform: translateY(10px); transition: all 0.3s ease;
+    pointer-events: none; z-index: 999;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+
+  @media(max-width: 640px) {
+    header { padding: 28px 20px 22px; }
+    main { padding: 24px 16px 60px; }
+    .panel { padding: 20px 16px; }
+    .topic-banner { padding: 22px 20px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="course-tag">Decolonizing Global Health &mdash; Sp 2026</div>
+  <h1>Mapping Ethics in Global Health</h1>
+  <div class="credit">Developed by Dr. Umit Shrestha &mdash; reuse with permission</div>
+</header>
+
+<main>
+
+<!-- ══════════════════════════════════════════
+     PAGE 1 — TOPIC SELECTION
+══════════════════════════════════════════ -->
+<div class="page active" id="page-1">
+  <div class="framing-note">
+    <p>Your goal is to make the ethical tension visible.</p>
+  </div>
+
+  <div class="section-label">Step 1 of 4</div>
+  <div class="section-title">Choose Your Group's Topic</div>
+
+  <div class="topic-grid">
+    <div class="topic-card" data-topic="events" onclick="goToTopic('events')">
+      <div class="topic-icon">⚖️</div>
+      <h3>Events &amp; Ethical Violations</h3>
+      <p>Focus on a concrete case where something went wrong and analyze the ethical failure.</p>
+      <div class="select-hint">Select this topic →</div>
+    </div>
+    <div class="topic-card" data-topic="systems" onclick="goToTopic('systems')">
+      <div class="topic-icon">🏛️</div>
+      <h3>Systems &amp; Power</h3>
+      <p>Examine the structures, institutions, and power dynamics that made the issue possible.</p>
+      <div class="select-hint">Select this topic →</div>
+    </div>
+    <div class="topic-card" data-topic="knowledge" onclick="goToTopic('knowledge')">
+      <div class="topic-icon">📚</div>
+      <h3>Knowledge &amp; Epistemic Injustice</h3>
+      <p>Analyze whose knowledge counted, whose was excluded, and how that shaped outcomes.</p>
+      <div class="select-hint">Select this topic →</div>
+    </div>
+    <div class="topic-card" data-topic="lived" onclick="goToTopic('lived')">
+      <div class="topic-icon">🌍</div>
+      <h3>Lived Experience &amp; Intersectionality</h3>
+      <p>Examine how the ethical issue was experienced differently across and within populations.</p>
+      <div class="select-hint">Select this topic →</div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════
+     PAGE 2 — TOPIC OVERVIEW
+══════════════════════════════════════════ -->
+<div class="page" id="page-2">
+  <button class="back-link" onclick="goToPage(1)">← Back to topic selection</button>
+
+  <div class="topic-banner" id="topic-banner">
+    <div class="banner-icon" id="banner-icon"></div>
+    <div class="banner-step">Your selected topic</div>
+    <h2 id="banner-title"></h2>
+  </div>
+
+  <div class="description-box" id="topic-description-box">
+    <p id="topic-description-text"></p>
+  </div>
+
+  <div class="panel">
+    <div class="task-box" style="margin-bottom:0;">
+      <h4>Your Task</h4>
+      <p id="task-text"></p>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="goToPage(3)">Begin Analysis →</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════
+     PAGE 3 — TOPIC QUESTIONS
+══════════════════════════════════════════ -->
+<div class="page" id="page-3">
+  <button class="back-link" onclick="goToPage(2)">← Back to topic overview</button>
+
+  <div class="section-label">Step 2 of 5</div>
+  <div class="section-title">Complete Your Analysis</div>
+
+  <div class="panel">
+    <!-- Group + case -->
+    <div class="form-row">
+      <div class="field">
+        <label for="group-name">Group Name or Number</label>
+        <input type="text" id="group-name" placeholder="e.g., Group 3 or Team Alma">
+      </div>
+      <div class="field">
+        <label for="case-name">Case / Event / Issue</label>
+        <input type="text" id="case-name" placeholder="e.g., Tuskegee Syphilis Study">
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="case-overview">Provide a brief overview of the case / event / issue selected</label>
+      <textarea id="case-overview" rows="4" placeholder="Summarize what happened — who was involved, where, when, and what occurred…" oninput="updateCharCount(this,'case-overview-count')"></textarea>
+      <div class="char-count" id="case-overview-count"></div>
+    </div>
+
+    <!-- Topic-specific question fields — injected per topic -->
+    <div id="topic-fields"></div>
+
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="advanceToSynthesis()">Continue to Synthesis →</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════
+     PAGE 4 — SYNTHESIS + DRAFT
+══════════════════════════════════════════ -->
+<div class="page" id="page-4">
+  <button class="back-link" onclick="goToPage(3)">← Back to my responses</button>
+
+  <div class="section-label">Step 3 of 5</div>
+  <div class="section-title">Draft Analysis</div>
+
+  <div class="panel" style="margin-bottom:24px;">
+    <div class="field">
+      <label for="draft-analysis">Draft Analysis — full paragraph (5–7 sentences)</label>
+      <textarea id="draft-analysis" rows="7"
+        placeholder="Write your full analytical paragraph here. Weave together your answers above into a coherent analysis…"
+        oninput="updateCharCount(this,'analysis-count')"></textarea>
+      <div class="char-count" id="analysis-count"></div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="checkAnalysis()">🔍 Check My Analysis</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════
+     PAGE 5 — FEEDBACK + REVISION + SUBMIT
+══════════════════════════════════════════ -->
+<div class="page" id="page-5">
+  <button class="back-link" onclick="goToPage(4)">← Back to synthesis &amp; draft</button>
+
+  <div class="section-label">Step 4 of 5</div>
+  <div class="section-title">Formative Feedback</div>
+  <div class="panel" style="margin-bottom:24px;">
+    <div id="feedback-content"></div>
+  </div>
+
+  <hr class="divider">
+
+  <div class="section-label">Step 4b — Optional but encouraged</div>
+  <div class="section-title">Revise Your Analysis</div>
+  <div class="panel" style="margin-bottom:24px;">
+    <p style="font-size:14px;color:var(--muted);margin-bottom:16px;">Use the feedback above to strengthen your paragraph. Your revised version is what you will submit.</p>
+    <div class="field">
+      <label for="revised-analysis">Revised Analysis</label>
+      <textarea id="revised-analysis" rows="7"
+        placeholder="Write your revised paragraph here…"
+        oninput="updateCharCount(this,'revised-count')"></textarea>
+      <div class="char-count" id="revised-count"></div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="prepareSubmit()">✅ Finalize My Response</button>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <div id="submit-section" style="display:none;">
+    <div class="section-label">Step 5 of 5</div>
+    <div class="section-title">Submit Your Final Response</div>
+    <div class="panel">
+      <div class="submit-note">
+        📋 Your final response is compiled below. Click <strong>Copy Final Response</strong> to copy it, then paste it into the Google Form.
+      </div>
+      <div class="field">
+        <label>Your Final Response (read-only)</label>
+        <textarea id="final-response" rows="14" readonly
+          style="background:#f9f9f9;color:var(--slate);font-size:13px;"></textarea>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-copy" id="copy-btn" onclick="copyFinalResponse()">📋 Copy Final Response</button>
+        <a class="btn btn-success"
+           href="https://docs.google.com/document/d/1_N9eKE_RDKdGwc8iDuzhx48YTkLhuSAnyx2VkpGmLxQ/edit?usp=sharing"
+           target="_blank" rel="noopener">
+          📤 Open Submission Form
+        </a>
+        <button class="btn btn-restart" onclick="restartActivity()">↺ Start Over / New Group</button>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /page-5 -->
+
+</main>
+
+<div class="toast" id="toast">✓ Copied to clipboard!</div>
+
+<!-- ══════════════════════════════════════════
+     JAVASCRIPT
+══════════════════════════════════════════ -->
+<script>
+/* ── State ─────────────────────────────────────────────── */
+var currentTopic = null;
+
+/* ── Topic data ─────────────────────────────────────────── */
+var topicData = {
+
+  events: {
+    icon: '⚖️',
+    title: 'Events & Ethical Violations',
+    bannerClass: 'events-bg',
+    descriptionClass: 'events-border',
+    description: 'This topic asks you to begin with a specific moment in global health where something went wrong. Rather than speaking in general terms, focus on a concrete case such as a study, program, outbreak response, or policy decision. Your goal is to move beyond describing what happened and clearly identify what made it an ethical issue. Consider questions of harm, consent, access, dignity, and justice. Think about who was affected and how their rights or well-being were compromised. This is your starting point for understanding how ethical failures show up in practice.',
+    task: 'Select a real global health case, event, program, research study, or policy decision. Analyze it through the lens of ethical violations. Your goal is to move beyond describing what happened and clearly identify what made it ethically wrong — not just unfortunate. Explain who was harmed, which ethical principles were violated, and how the violation was justified or normalized at the time.',
+    qClass: 'events-q',
+    questions: [
+      'What specifically made this situation ethically problematic — not just unfortunate?',
+      'Which ethical principle or right was violated (e.g., consent, dignity, justice, right to health)?',
+      'Was this considered acceptable at the time? If so, by whom and why?',
+      'What assumptions or justifications were used to defend the decision?',
+      'Could this have happened in a high-income setting? Why or why not?'
+    ],
+    goal: '👉 Goal: Move from "what happened" → why it was ethically wrong and normalized',
+    fields: [
+      { id: 'q1', label: 'What specifically made this ethically problematic?', placeholder: 'Go beyond description — name what was violated and why it matters ethically…', rows: 3 },
+      { id: 'q2', label: 'Which ethical principle or right was violated?', placeholder: 'e.g., informed consent, dignity, non-discrimination, right to health, autonomy…', rows: 2 },
+      { id: 'q3', label: 'Was this acceptable at the time — by whom and why?', placeholder: 'Explain who considered it acceptable and what justified it…', rows: 3 },
+      { id: 'q4', label: 'What assumptions or justifications were used?', placeholder: 'Name the rationale used to defend the decision or practice…', rows: 3 },
+      { id: 'q5', label: 'Could this have happened in a high-income setting? Why or why not?', placeholder: 'Think about who was targeted and what structural factors enabled it…', rows: 3 },
+    ],
+    keywords: ['consent','dignity','autonomy','justice','right to health','human rights','discrimination','non-discrimination','violation','harm','self-determination','access','justified','normalized','acceptable'],
+    criteria: [
+      { text: 'Names a specific case or event', fn: function(ft, fields) { return fields.caseName.length > 8 && fields.caseName.split(' ').length >= 2; } },
+      { text: 'Identifies a clear ethical violation (not just harm)', fn: function(ft) { return /consent|dignity|autonomy|justice|right to health|discrimination|violation|access|self-determination/.test(ft); } },
+      { text: 'Explains why it was ethically wrong, not just unfortunate', fn: function(ft, fields) { return fields.q1.length > 30; } },
+      { text: 'Addresses justification or normalization at the time', fn: function(ft, fields) { return fields.q3.length > 20 || fields.q4.length > 20 || /justif|acceptable|normal|rationali|defend/.test(ft); } },
+    ],
+    feedbackStrong: 'You have a clear case and ethical focus. Now strengthen your analysis by explaining the ethical tension, not just the event — and address how this violation was made to seem acceptable.',
+    feedbackDeveloping: 'You describe the issue, but the ethical violation needs to be clearer. Name specifically what was violated: consent, access, dignity, justice, autonomy, non-discrimination, or right to health.',
+    feedbackNeeds: 'Your response currently describes a broad issue. Choose a specific case and explain what made it ethically wrong — not just unfortunate — and who considered it acceptable at the time.',
+  },
+
+  systems: {
+    icon: '🏛️',
+    title: 'Systems & Power',
+    bannerClass: 'systems-bg',
+    descriptionClass: 'systems-border',
+    description: 'This topic asks you to look beyond a single event and examine the systems and power structures that made the ethical issue possible. In global health, harm is rarely caused only by one person or one bad decision. It is often shaped by funding priorities, institutional authority, policy decisions, colonial histories, racism, donor dependency, or global economic systems. Your job is to identify who had the power to define the problem, make decisions, allocate resources, or set the agenda. You should also ask who was affected by those decisions but excluded from shaping them. This lens helps move the analysis from individual blame to structural responsibility.',
+    task: 'Select a real global health case, event, program, research study, or policy decision. Analyze it through the lens of systems and power. Your goal is to show how the ethical issue was shaped by institutions, policies, funding structures, or historical inequalities. In your response, identify who held decision-making power, who was excluded, and what larger system contributed to the harm. Then explain how that system made the ethical issue possible or worse.',
+    qClass: 'systems-q',
+    questions: [
+      'Who had the authority to define the problem and make decisions?',
+      'Who was affected but excluded from those decisions?',
+      'What system-level factors (policy, funding, colonial history, markets, governance) shaped the outcome?',
+      'How did these systems distribute risk, benefit, and responsibility?',
+      'If individuals acted differently, would the outcome change — or would the system reproduce the same result?'
+    ],
+    goal: '👉 Goal: Move from "bad actors" → structural conditions',
+    fields: [
+      { id: 'q1', label: 'Who had the authority to define the problem and make decisions?', placeholder: 'Name institutions, organizations, governments, or roles with power…', rows: 3 },
+      { id: 'q2', label: 'Who was affected but excluded from those decisions?', placeholder: 'Be specific about communities, populations, or groups left out…', rows: 2 },
+      { id: 'q3', label: 'What system-level factors shaped the outcome?', placeholder: 'e.g., colonial history, donor dependency, policy, governance, racism, global markets…', rows: 3 },
+      { id: 'q4', label: 'How did these systems distribute risk, benefit, and responsibility?', placeholder: 'Who bore the costs? Who benefited? Who was held accountable?', rows: 3 },
+      { id: 'q5', label: 'Would different individuals have changed the outcome — or would the system reproduce it?', placeholder: 'Think about whether this was a structural result, not just individual failure…', rows: 3 },
+    ],
+    keywords: ['power','policy','colonial','racism','capitalism','governance','structural','institution','funding','donor','excluded','decision','authority','system','market','responsibility','distribution','resource'],
+    criteria: [
+      { text: 'Identifies who held decision-making power', fn: function(ft, fields) { return fields.q1.length > 20 || /government|institution|organization|corporation|ministry|authority|decision/.test(ft); } },
+      { text: 'Identifies who was excluded from decisions', fn: function(ft, fields) { return fields.q2.length > 20 || /excluded|marginalized|ignored|community|local|population|voices/.test(ft); } },
+      { text: 'Names at least one structural driver', fn: function(ft, fields) { return /policy|colonial|racism|capitalism|governance|structural|funding|donor|patent|market|system/.test(fields.q3.toLowerCase()); } },
+      { text: 'Moves from individual blame to structural responsibility', fn: function(ft, fields) { return fields.q5.length > 20 || /system|structure|reproduce|structural|led to|produced|enabled|worsened/.test(ft); } },
+    ],
+    feedbackStrong: 'You are moving beyond individual blame and identifying the systems that made the ethical issue possible. Now clarify how power distributed risk and responsibility — and whether individuals could have changed the outcome.',
+    feedbackDeveloping: 'You mention power or institutions, but the structural driver needs more explanation. Show how the system produced or worsened the harm, not just who was involved.',
+    feedbackNeeds: 'Your response focuses mostly on what individuals did. Shift toward systems: policy, funding, governance, colonial history, racism, markets, or institutional authority. Ask what would reproduce the same result even with different people.',
+  },
+
+  knowledge: {
+    icon: '📚',
+    title: 'Knowledge & Epistemic Injustice',
+    bannerClass: 'knowledge-bg',
+    descriptionClass: 'knowledge-border',
+    description: 'This topic asks you to examine whose knowledge shaped a global health case and whose knowledge was ignored. In many global health settings, decisions are often guided by external experts, funders, researchers, or institutions, while local knowledge, lived experience, language, culture, and community priorities are treated as secondary. Your job is to identify who defined the problem, whose interpretation was treated as credible, and whose perspective was excluded. This connects directly to ideas from the readings, including global North/South dynamics, foreign gaze, pose/gaze, and epistemic injustice. The goal is not just to say that voices were missing, but to explain how the exclusion of knowledge shaped the ethical problem. This lens helps us see that ethical harm can come not only from what people do, but also from whose knowledge is allowed to count.',
+    task: 'Select a real global health case, event, research study, program, or policy decision. Analyze it through the lens of knowledge and epistemic injustice. Identify whose knowledge, expertise, or worldview shaped the case. Then identify whose knowledge, lived experience, language, culture, or local expertise was ignored or excluded. Finally, explain how this imbalance in knowledge contributed to the ethical issue or shaped the outcome.',
+    qClass: 'knowledge-q',
+    questions: [
+      'Who defined the problem and what counted as "evidence"?',
+      'Whose knowledge or expertise was treated as legitimate?',
+      'Whose knowledge, lived experience, or interpretation was ignored or dismissed?',
+      'How does this reflect global North/South dynamics, foreign gaze, or extractive research practices?',
+      'How might the outcome have been different if excluded knowledge had been centered?'
+    ],
+    goal: '👉 Goal: Move from "missing voices" → knowledge as power',
+    fields: [
+      { id: 'q1', label: 'Who defined the problem and what counted as "evidence"?', placeholder: 'Name the institutions, researchers, or experts who set the terms…', rows: 3 },
+      { id: 'q2', label: 'Whose knowledge or expertise was treated as legitimate?', placeholder: 'Think about credentials, institutions, language, geography…', rows: 2 },
+      { id: 'q3', label: 'Whose knowledge, lived experience, or interpretation was ignored?', placeholder: 'Be specific — local communities, patients, indigenous practitioners, etc.', rows: 3 },
+      { id: 'q4', label: 'How does this reflect global North/South dynamics, foreign gaze, or extractive research?', placeholder: 'Use concepts from the readings — epistemic injustice, pose/gaze, extractive research…', rows: 3 },
+      { id: 'q5', label: 'How might the outcome have differed if excluded knowledge had been centered?', placeholder: 'Speculate carefully about what different knowledge might have changed…', rows: 3 },
+    ],
+    keywords: ['knowledge','expertise','epistemic','local','global north','global south','foreign','extractive','agenda','excluded','ignored','voice','narrative','community','legitimate','defined','interpreted','cultural','lived experience','language','gaze','injustice'],
+    criteria: [
+      { text: 'Identifies whose knowledge was centered', fn: function(ft, fields) { return fields.q1.length > 20 || /researcher|expert|external|foreign|international|western|north|scientist|academic/.test(ft); } },
+      { text: 'Identifies whose knowledge was excluded or ignored', fn: function(ft, fields) { return fields.q3.length > 20 || /local|community|indigenous|patient|survivor|south|experience|ignored|excluded/.test(ft); } },
+      { text: 'Uses at least one epistemic justice concept', fn: function(ft, fields) { return /epistemic|global north|global south|foreign|extractive|agenda|knowledge|gaze|narrative|legitimate|injustice|pose/.test(fields.q4.toLowerCase()); } },
+      { text: 'Explains how knowledge exclusion shaped the ethical issue', fn: function(ft, fields) { return fields.q5.length > 20 || /shaped|outcome|harm|decision|because|therefore|led to|result|different/.test(ft); } },
+    ],
+    feedbackStrong: 'You are clearly analyzing knowledge and authority. Now make the ethical consequence explicit: how did whose knowledge counted shape harm or decision-making? And what would centering excluded knowledge have changed?',
+    feedbackDeveloping: 'You mention missing voices, but specify whose knowledge was excluded and why that matters ethically. Try to use at least one concept from the readings — epistemic injustice, foreign gaze, or extractive research.',
+    feedbackNeeds: 'Your response does not yet analyze knowledge as power. Focus on who defined the problem, whose expertise was treated as legitimate, and how the exclusion of local or community knowledge shaped the ethical outcome.',
+  },
+
+  lived: {
+    icon: '🌍',
+    title: 'Lived Experience & Intersectionality',
+    bannerClass: 'lived-bg',
+    descriptionClass: 'lived-border',
+    description: 'This topic asks you to examine how ethical harms are experienced differently across and within affected populations. In global health, people are rarely impacted in one uniform way. A person\'s experience may be shaped by gender, race, class, caste, geography, disability, age, migration status, indigeneity, language, or legal status. Your job is to identify who was affected and then look more closely at how different groups within that population experienced the issue. Avoid treating the affected community as one single category. This lens helps show how ethical problems are intensified by overlapping social and structural inequalities.',
+    task: 'Select a real global health case, event, program, research study, or policy decision. Analyze it through the lens of lived experience and intersectionality. Identify who was affected by the ethical issue. Then explain how the harm differed within that affected population. Name at least two intersecting factors that shaped people\'s experiences, such as gender, class, race, geography, disability, age, migration status, or indigeneity. Finally, explain why these differences matter ethically.',
+    qClass: 'lived-q',
+    questions: [
+      'Who was affected, and how were they categorized (e.g., "patients," "participants," "community")?',
+      'How did different groups within that population experience the issue differently?',
+      'What intersecting identities (gender, race, class, geography, etc.) shaped those differences?',
+      'Who experienced the greatest harm, and why?',
+      'What does this case reveal about inequity in the right to health?'
+    ],
+    goal: '👉 Goal: Move from "one group harmed" → uneven and layered harm',
+    fields: [
+      { id: 'q1', label: 'Who was affected, and how were they categorized?', placeholder: 'How did the case label or describe the affected population? (e.g., "patients," "local community," "participants")…', rows: 3 },
+      { id: 'q2', label: 'How did different groups within that population experience it differently?', placeholder: 'Describe internal differences — do not treat the group as uniform…', rows: 3 },
+      { id: 'q3', label: 'What intersecting factors (gender, race, class, geography, etc.) shaped those differences?', placeholder: 'Name at least two overlapping identities or structural factors…', rows: 3 },
+      { id: 'q4', label: 'Who experienced the greatest harm, and why?', placeholder: 'Be specific about which sub-group and what made them most vulnerable…', rows: 2 },
+      { id: 'q5', label: 'What does this reveal about inequity in the right to health?', placeholder: 'Connect the uneven harm to justice, equity, or the right to health…', rows: 3 },
+    ],
+    keywords: ['gender','race','class','caste','geography','disability','migration','indigeneity','age','legal status','language','intersect','within','differ','experience','identity','margin','vulnerable','unequal','inequit','harm','right to health'],
+    criteria: [
+      { text: 'Identifies affected populations and how they were categorized', fn: function(ft, fields) { return fields.q1.length > 20; } },
+      { text: 'Explains differences within the affected group (not uniform)', fn: function(ft, fields) { return fields.q2.length > 30 || /within|different|unequal|vary|variation|while|compared|not all/.test(ft); } },
+      { text: 'Names at least two intersecting social positions', fn: function(ft) { var factors = ['gender','race','class','caste','geography','disability','migration','indigeneity','age','legal status','language','ethnicity','sexuality','religion']; return factors.filter(function(f){ return ft.includes(f); }).length >= 2; } },
+      { text: 'Connects lived experience to justice or right to health', fn: function(ft, fields) { return fields.q5.length > 20 || /justice|right to health|equity|inequit|barrier|access|different/.test(ft); } },
+    ],
+    feedbackStrong: 'You are showing how harm is unevenly experienced. Now strengthen the ethical analysis by explaining why those differences matter for justice or the right to health — and who bore the greatest burden.',
+    feedbackDeveloping: 'You identify affected groups, but the intersectional analysis needs more depth. Name at least two specific overlapping factors and explain how they shaped different experiences of harm.',
+    feedbackNeeds: 'Your response does not yet use an intersectional lens. Move beyond treating the affected group as one category. Identify at least two overlapping factors (gender, class, geography, race, disability, etc.) and explain how they shaped who experienced the greatest harm.',
+  },
+};
+
+/* ── Navigation ─────────────────────────────────────────── */
+function goToPage(n) {
+  document.querySelectorAll('.page').forEach(function(p) { p.classList.remove('active'); });
+  document.getElementById('page-' + n).classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function goToTopic(topic) {
+  currentTopic = topic;
+  var cfg = topicData[topic];
+
+  // Clear all form fields so each group starts fresh
+  clearAllFields();
+
+  // Populate page 2
+  var banner = document.getElementById('topic-banner');
+  banner.className = 'topic-banner ' + cfg.bannerClass;
+  document.getElementById('banner-icon').textContent = cfg.icon;
+  document.getElementById('banner-title').textContent = cfg.title;
+  var descBox = document.getElementById('topic-description-box');
+  descBox.className = 'description-box ' + cfg.descriptionClass;
+  document.getElementById('topic-description-text').textContent = cfg.description;
+  document.getElementById('task-text').textContent = cfg.task;
+
+  // Build topic-specific input fields on page 3
+  var fieldsContainer = document.getElementById('topic-fields');
+  fieldsContainer.innerHTML = cfg.fields.map(function(f) {
+    return '<div class="field">' +
+      '<label for="' + f.id + '">' + f.label + '</label>' +
+      '<textarea id="' + f.id + '" rows="' + f.rows + '" placeholder="' + f.placeholder + '" oninput="updateCharCount(this,\'' + f.id + '-count\')"></textarea>' +
+      '<div class="char-count" id="' + f.id + '-count"></div>' +
+      '</div>';
+  }).join('');
+
+  goToPage(2);
+}
+
+function clearAllFields() {
+  var ids = ['group-name','case-name','case-overview','draft-analysis','revised-analysis','q1','q2','q3','q4','q5'];
+  ids.forEach(function(id) {
+    var el = document.getElementById(id);
+    if (el) el.value = '';
+  });
+  var counts = ['analysis-count','revised-count','q1-count','q2-count','q3-count','q4-count','q5-count'];
+  counts.forEach(function(id) {
+    var el = document.getElementById(id);
+    if (el) el.textContent = '';
+  });
+  // Hide submit section and feedback
+  var ss = document.getElementById('submit-section');
+  if (ss) ss.style.display = 'none';
+  var fc = document.getElementById('feedback-content');
+  if (fc) fc.innerHTML = '';
+}
+
+function restartActivity() {
+  currentTopic = null;
+  clearAllFields();
+  goToPage(1);
+}
+
+/* ── Char count ─────────────────────────────────────────── */
+function updateCharCount(textarea, countId) {
+  var words = textarea.value.trim().split(/\s+/).filter(function(w) { return w.length > 0; }).length;
+  var el = document.getElementById(countId);
+  if (el) el.textContent = words > 0 ? words + ' words' : '';
+}
+
+/* ── Gather topic-specific field values ─────────────────── */
+function getFieldValues() {
+  var vals = {};
+  ['q1','q2','q3','q4','q5'].forEach(function(id) {
+    var el = document.getElementById(id);
+    vals[id] = el ? el.value.trim() : '';
+  });
+  vals.caseName = document.getElementById('case-name') ? document.getElementById('case-name').value.trim() : '';
+  return vals;
+}
+
+/* ── Advance page 3 → page 4 (synthesis) ────────────────── */
+function advanceToSynthesis() {
+  var group      = document.getElementById('group-name').value.trim();
+  var caseName   = document.getElementById('case-name').value.trim();
+  var caseOverview = document.getElementById('case-overview').value.trim();
+  var fields     = getFieldValues();
+  var cfg        = topicData[currentTopic];
+
+  var missing = [];
+  if (!group)         missing.push('Group name or number');
+  if (!caseName)      missing.push('Case / Event / Issue');
+  if (!caseOverview)  missing.push('Brief overview of the case / event / issue');
+  cfg.fields.forEach(function(f) {
+    if (!fields[f.id]) missing.push(f.label.replace(' *',''));
+  });
+
+  if (missing.length > 0) {
+    alert('Please complete the following fields before continuing:\n• ' + missing.join('\n• '));
+    return;
+  }
+  goToPage(4);
+}
+
+/* ── Check Analysis ─────────────────────────────────────── */
+function checkAnalysis() {
+  if (!currentTopic) { alert('Please select a topic first.'); return; }
+
+  var group         = document.getElementById('group-name').value.trim();
+  var caseName      = document.getElementById('case-name').value.trim();
+  var draftAnalysis = document.getElementById('draft-analysis').value.trim();
+  var fields        = getFieldValues();
+  var cfg           = topicData[currentTopic];
+
+  // Check required fields
+  var missing = [];
+  if (!group)         missing.push('Group name or number');
+  if (!caseName)      missing.push('Case / Event / Issue');
+  cfg.fields.forEach(function(f) {
+    if (!fields[f.id]) missing.push(f.label.replace(' *',''));
+  });
+  if (!draftAnalysis) missing.push('Draft analysis paragraph');
+
+  if (missing.length > 0) {
+    alert('Please complete the following fields:\n• ' + missing.join('\n• '));
+    return;
+  }
+
+  // Build full text for keyword/regex checks
+  var allFieldText = cfg.fields.map(function(f) { return fields[f.id]; }).join(' ');
+  var fullText = [caseName, allFieldText, draftAnalysis].join(' ').toLowerCase();
+  var draftWords = draftAnalysis.split(/\s+/).filter(function(w) { return w.length > 0; }).length;
+  var keywordScore = cfg.keywords.filter(function(kw) { return fullText.includes(kw); }).length;
+
+  // Evaluate criteria
+  var criteria = cfg.criteria.map(function(c) {
+    return { text: c.text, met: c.fn(fullText, fields) };
+  });
+  var metCount = criteria.filter(function(c) { return c.met; }).length;
+  var total    = criteria.length;
+
+  var rating;
+  if (metCount === total && draftWords >= 70 && keywordScore >= 3) rating = 'strong';
+  else if (metCount >= Math.ceil(total / 2) || draftWords >= 50)  rating = 'developing';
+  else rating = 'needs';
+
+  var labels = {
+    strong:     { badge: 'badge-strong',     label: '✦ Strong Start',    box: 'strong' },
+    developing: { badge: 'badge-developing', label: '◈ Developing',      box: 'developing' },
+    needs:      { badge: 'badge-needs',      label: '◇ Needs Reframing', box: 'needs' },
+  };
+  var l   = labels[rating];
+  var fKey = 'feedback' + rating.charAt(0).toUpperCase() + rating.slice(1);
+
+  var criteriaHTML = criteria.map(function(c) {
+    return '<li><span class="dot ' + (c.met ? 'met' : 'unmet') + '">' + (c.met ? '✓' : '○') + '</span><span>' + c.text + '</span></li>';
+  }).join('');
+
+  document.getElementById('feedback-content').innerHTML =
+    '<div class="feedback-box ' + l.box + '">' +
+      '<div class="feedback-badge ' + l.badge + '">' + l.label + '</div>' +
+      '<h4>Feedback on your draft</h4>' +
+      '<p>' + cfg[fKey] + '</p>' +
+      '<ul class="criteria-list">' + criteriaHTML + '</ul>' +
+      (draftWords < 60
+        ? '<p style="margin-top:12px;font-size:13px;color:var(--weak);">⚠ Your draft paragraph is short (' + draftWords + ' words). Aim for 5–7 full sentences to develop your argument.</p>'
+        : '') +
+    '</div>';
+
+  document.getElementById('submit-section').style.display = 'none';
+  goToPage(5);
+}
+
+/* ── Prepare Submit ─────────────────────────────────────── */
+function prepareSubmit() {
+  var group        = document.getElementById('group-name').value.trim();
+  var topicLabel   = topicData[currentTopic] ? topicData[currentTopic].title : currentTopic;
+  var caseName     = document.getElementById('case-name').value.trim();
+  var caseOverview = document.getElementById('case-overview').value.trim();
+  var fields       = getFieldValues();
+  var cfg          = topicData[currentTopic];
+  var draft        = document.getElementById('draft-analysis').value.trim();
+  var revised      = document.getElementById('revised-analysis').value.trim();
+
+  var lines = [
+    'GROUP: ' + group,
+    'TOPIC: ' + topicLabel,
+    'CASE/EVENT: ' + caseName,
+    '',
+    'OVERVIEW:',
+    caseOverview,
+    '',
+  ];
+
+  cfg.fields.forEach(function(f) {
+    lines.push(f.label.replace(' *','').toUpperCase() + ':');
+    lines.push(fields[f.id]);
+    lines.push('');
+  });
+
+  lines.push('FINAL ANALYSIS PARAGRAPH:');
+  lines.push(revised || draft);
+
+  document.getElementById('final-response').value = lines.join('\n');
+  document.getElementById('submit-section').style.display = 'block';
+  document.getElementById('submit-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+/* ── Copy Final Response ────────────────────────────────── */
+function copyFinalResponse() {
+  var textarea = document.getElementById('final-response');
+  var text = textarea.value;
+
+  if (!text) {
+    alert('Nothing to copy yet. Please finalize your response first.');
+    return;
+  }
+
+  // Method 1: modern clipboard API
+  if (navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard.writeText(text).then(function() {
+      showToast();
+    }).catch(function() {
+      fallbackCopy(textarea);
+    });
+  } else {
+    // Method 2: fallback for non-secure contexts (file://) or older browsers
+    fallbackCopy(textarea);
+  }
+}
+
+function fallbackCopy(textarea) {
+  textarea.removeAttribute('readonly');
+  textarea.select();
+  textarea.setSelectionRange(0, textarea.value.length);
+  try {
+    var success = document.execCommand('copy');
+    if (success) showToast();
+    else alert('Copy failed. Please select the text above and copy manually (Ctrl+C / Cmd+C).');
+  } catch(e) {
+    alert('Copy not supported in this browser. Please select the text above and copy manually.');
+  }
+  textarea.setAttribute('readonly', '');
+  window.getSelection().removeAllRanges();
+}
+
+function showToast() {
+  var t = document.getElementById('toast');
+  t.classList.add('show');
+  setTimeout(function() { t.classList.remove('show'); }, 2500);
+}
+</script>
+</body>
+</html>
