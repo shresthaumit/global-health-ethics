@@ -529,11 +529,16 @@ var topicData = {
       { id: 'q5', label: 'Could this have happened in a high-income setting? Why or why not?', placeholder: 'Think about who was targeted and what structural factors enabled it…', rows: 3 },
     ],
     keywords: ['consent','dignity','autonomy','justice','right to health','human rights','discrimination','non-discrimination','violation','harm','self-determination','access','justified','normalized','acceptable'],
+    /* ── FIXED: criteria now evaluate the DRAFT PARAGRAPH itself, not the earlier Step 2 field answers.
+       Previously these checked fields.q1/q3/q4 (already-completed structured answers), so a weak
+       synthesis paragraph could still show all checkmarks as long as Step 2 was filled in well.
+       Each fn now receives (fullText, fields, draft) and evaluates `draft` — the actual paragraph
+       being submitted for feedback. ── */
     criteria: [
-      { text: 'Names a specific case or event', fn: function(ft, fields) { return fields.caseName.length > 8 && fields.caseName.split(' ').length >= 2; } },
-      { text: 'Identifies a clear ethical violation (not just harm)', fn: function(ft) { return /consent|dignity|autonomy|justice|right to health|discrimination|violation|access|self-determination/.test(ft); } },
-      { text: 'Explains why it was ethically wrong, not just unfortunate', fn: function(ft, fields) { return fields.q1.length > 30; } },
-      { text: 'Addresses justification or normalization at the time', fn: function(ft, fields) { return fields.q3.length > 20 || fields.q4.length > 20 || /justif|acceptable|normal|rationali|defend/.test(ft); } },
+      { text: 'Names a specific case or event', fn: function(ft, fields, draft) { return fields.caseName.length > 8 && fields.caseName.split(' ').length >= 2; } },
+      { text: 'Identifies a clear ethical violation (not just harm)', fn: function(ft, fields, draft) { return /consent|dignity|autonomy|justice|right to health|discrimination|violation|access|self-determination/.test(draft.toLowerCase()); } },
+      { text: 'Explains why it was ethically wrong, not just unfortunate', fn: function(ft, fields, draft) { return draft.length > 150 && /because|since|this (meant|shows|reveals|means)|as a result|therefore|which (meant|shows)/.test(draft.toLowerCase()); } },
+      { text: 'Addresses justification or normalization at the time', fn: function(ft, fields, draft) { return /justif|acceptable|normal|rationali|defend/.test(draft.toLowerCase()); } },
     ],
     feedbackStrong: 'You have a clear case and ethical focus. Now strengthen your analysis by explaining the ethical tension, not just the event — and address how this violation was made to seem acceptable.',
     feedbackDeveloping: 'You describe the issue, but the ethical violation needs to be clearer. Name specifically what was violated: consent, access, dignity, justice, autonomy, non-discrimination, or right to health.',
@@ -565,10 +570,10 @@ var topicData = {
     ],
     keywords: ['power','policy','colonial','racism','capitalism','governance','structural','institution','funding','donor','excluded','decision','authority','system','market','responsibility','distribution','resource'],
     criteria: [
-      { text: 'Identifies who held decision-making power', fn: function(ft, fields) { return fields.q1.length > 20 || /government|institution|organization|corporation|ministry|authority|decision/.test(ft); } },
-      { text: 'Identifies who was excluded from decisions', fn: function(ft, fields) { return fields.q2.length > 20 || /excluded|marginalized|ignored|community|local|population|voices/.test(ft); } },
-      { text: 'Names at least one structural driver', fn: function(ft, fields) { return /policy|colonial|racism|capitalism|governance|structural|funding|donor|patent|market|system/.test(fields.q3.toLowerCase()); } },
-      { text: 'Moves from individual blame to structural responsibility', fn: function(ft, fields) { return fields.q5.length > 20 || /system|structure|reproduce|structural|led to|produced|enabled|worsened/.test(ft); } },
+      { text: 'Identifies who held decision-making power', fn: function(ft, fields, draft) { return /government|institution|organization|corporation|ministry|authority|decision/.test(draft.toLowerCase()); } },
+      { text: 'Identifies who was excluded from decisions', fn: function(ft, fields, draft) { return /excluded|marginalized|ignored|community|local|population|voices/.test(draft.toLowerCase()); } },
+      { text: 'Names at least one structural driver', fn: function(ft, fields, draft) { return /policy|colonial|racism|capitalism|governance|structural|funding|donor|patent|market|system/.test(draft.toLowerCase()); } },
+      { text: 'Moves from individual blame to structural responsibility', fn: function(ft, fields, draft) { return /system|structure|reproduce|structural|led to|produced|enabled|worsened/.test(draft.toLowerCase()); } },
     ],
     feedbackStrong: 'You are moving beyond individual blame and identifying the systems that made the ethical issue possible. Now clarify how power distributed risk and responsibility — and whether individuals could have changed the outcome.',
     feedbackDeveloping: 'You mention power or institutions, but the structural driver needs more explanation. Show how the system produced or worsened the harm, not just who was involved.',
@@ -600,10 +605,10 @@ var topicData = {
     ],
     keywords: ['knowledge','expertise','epistemic','local','global north','global south','foreign','extractive','agenda','excluded','ignored','voice','narrative','community','legitimate','defined','interpreted','cultural','lived experience','language','gaze','injustice'],
     criteria: [
-      { text: 'Identifies whose knowledge was centered', fn: function(ft, fields) { return fields.q1.length > 20 || /researcher|expert|external|foreign|international|western|north|scientist|academic/.test(ft); } },
-      { text: 'Identifies whose knowledge was excluded or ignored', fn: function(ft, fields) { return fields.q3.length > 20 || /local|community|indigenous|patient|survivor|south|experience|ignored|excluded/.test(ft); } },
-      { text: 'Uses at least one epistemic justice concept', fn: function(ft, fields) { return /epistemic|global north|global south|foreign|extractive|agenda|knowledge|gaze|narrative|legitimate|injustice|pose/.test(fields.q4.toLowerCase()); } },
-      { text: 'Explains how knowledge exclusion shaped the ethical issue', fn: function(ft, fields) { return fields.q5.length > 20 || /shaped|outcome|harm|decision|because|therefore|led to|result|different/.test(ft); } },
+      { text: 'Identifies whose knowledge was centered', fn: function(ft, fields, draft) { return /researcher|expert|external|foreign|international|western|north|scientist|academic/.test(draft.toLowerCase()); } },
+      { text: 'Identifies whose knowledge was excluded or ignored', fn: function(ft, fields, draft) { return /local|community|indigenous|patient|survivor|south|experience|ignored|excluded/.test(draft.toLowerCase()); } },
+      { text: 'Uses at least one epistemic justice concept', fn: function(ft, fields, draft) { return /epistemic|global north|global south|foreign|extractive|agenda|knowledge|gaze|narrative|legitimate|injustice|pose/.test(draft.toLowerCase()); } },
+      { text: 'Explains how knowledge exclusion shaped the ethical issue', fn: function(ft, fields, draft) { return /shaped|outcome|harm|decision|because|therefore|led to|result|different/.test(draft.toLowerCase()); } },
     ],
     feedbackStrong: 'You are clearly analyzing knowledge and authority. Now make the ethical consequence explicit: how did whose knowledge counted shape harm or decision-making? And what would centering excluded knowledge have changed?',
     feedbackDeveloping: 'You mention missing voices, but specify whose knowledge was excluded and why that matters ethically. Try to use at least one concept from the readings — epistemic injustice, foreign gaze, or extractive research.',
@@ -635,10 +640,10 @@ var topicData = {
     ],
     keywords: ['gender','race','class','caste','geography','disability','migration','indigeneity','age','legal status','language','intersect','within','differ','experience','identity','margin','vulnerable','unequal','inequit','harm','right to health'],
     criteria: [
-      { text: 'Identifies affected populations and how they were categorized', fn: function(ft, fields) { return fields.q1.length > 20; } },
-      { text: 'Explains differences within the affected group (not uniform)', fn: function(ft, fields) { return fields.q2.length > 30 || /within|different|unequal|vary|variation|while|compared|not all/.test(ft); } },
-      { text: 'Names at least two intersecting social positions', fn: function(ft) { var factors = ['gender','race','class','caste','geography','disability','migration','indigeneity','age','legal status','language','ethnicity','sexuality','religion']; return factors.filter(function(f){ return ft.includes(f); }).length >= 2; } },
-      { text: 'Connects lived experience to justice or right to health', fn: function(ft, fields) { return fields.q5.length > 20 || /justice|right to health|equity|inequit|barrier|access|different/.test(ft); } },
+      { text: 'Identifies affected populations and how they were categorized', fn: function(ft, fields, draft) { return draft.length > 50; } },
+      { text: 'Explains differences within the affected group (not uniform)', fn: function(ft, fields, draft) { return /within|different|unequal|vary|variation|while|compared|not all/.test(draft.toLowerCase()); } },
+      { text: 'Names at least two intersecting social positions', fn: function(ft, fields, draft) { var factors = ['gender','race','class','caste','geography','disability','migration','indigeneity','age','legal status','language','ethnicity','sexuality','religion']; var d = draft.toLowerCase(); return factors.filter(function(f){ return d.includes(f); }).length >= 2; } },
+      { text: 'Connects lived experience to justice or right to health', fn: function(ft, fields, draft) { return /justice|right to health|equity|inequit|barrier|access|different/.test(draft.toLowerCase()); } },
     ],
     feedbackStrong: 'You are showing how harm is unevenly experienced. Now strengthen the ethical analysis by explaining why those differences matter for justice or the right to health — and who bore the greatest burden.',
     feedbackDeveloping: 'You identify affected groups, but the intersectional analysis needs more depth. Name at least two specific overlapping factors and explain how they shaped different experiences of harm.',
@@ -772,15 +777,16 @@ function checkAnalysis() {
     return;
   }
 
-  // Build full text for keyword/regex checks
+  // Build full text for keyword checks (still spans all fields + draft — used only for keywordScore)
   var allFieldText = cfg.fields.map(function(f) { return fields[f.id]; }).join(' ');
   var fullText = [caseName, allFieldText, draftAnalysis].join(' ').toLowerCase();
   var draftWords = draftAnalysis.split(/\s+/).filter(function(w) { return w.length > 0; }).length;
   var keywordScore = cfg.keywords.filter(function(kw) { return fullText.includes(kw); }).length;
 
-  // Evaluate criteria
+  /* ── FIXED: pass draftAnalysis as a third argument so criteria functions evaluate
+     the actual paragraph being submitted, not the earlier Step 2 field answers. ── */
   var criteria = cfg.criteria.map(function(c) {
-    return { text: c.text, met: c.fn(fullText, fields) };
+    return { text: c.text, met: c.fn(fullText, fields, draftAnalysis) };
   });
   var metCount = criteria.filter(function(c) { return c.met; }).length;
   var total    = criteria.length;
